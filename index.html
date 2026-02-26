@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>farmer submit · simple form</title>
+    <!-- minimal style: clean, responsive, no frameworks -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #ecf3e5;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1.2rem;
+        }
+
+        /* simple card – minimal but fresh */
+        .form-card {
+            max-width: 520px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 20px 30px -12px #2f4d2e50;
+            padding: 2.4rem 2rem;
+            border: 1px solid #bdd6ab;
+        }
+
+        h2 {
+            font-weight: 550;
+            font-size: 2rem;
+            color: #1d4519;
+            margin-bottom: 0.2rem;
+            letter-spacing: -0.02em;
+        }
+
+        .society-tag {
+            color: #3e6835;
+            margin-bottom: 2.2rem;
+            font-size: 0.95rem;
+            border-left: 4px solid #93b87e;
+            padding-left: 0.8rem;
+            background: #f0f8e9;
+            border-radius: 0 20px 20px 0;
+            width: fit-content;
+            padding: 0.4rem 1.2rem 0.4rem 0.8rem;
+        }
+
+        /* form group: label above input */
+        .field {
+            margin-bottom: 1.8rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 550;
+            color: #1b4017;
+            margin-bottom: 0.3rem;
+            font-size: 1.05rem;
+            letter-spacing: 0.2px;
+        }
+
+        /* simple input style */
+        input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border: 2px solid #d9e8cd;
+            border-radius: 24px;
+            font-size: 1.05rem;
+            background: #ffffff;
+            transition: border 0.1s, box-shadow 0.1s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #46853b;
+            box-shadow: 0 0 0 3px rgba(70, 133, 59, 0.25);
+        }
+
+        /* hide spinner for number input (keeps look clean) */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        /* simple hint for farmer number */
+        .hint {
+            font-size: 0.8rem;
+            margin-top: 0.4rem;
+            margin-left: 0.5rem;
+            color: #557a45;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .hint::before {
+            content: "🔢";
+            font-size: 0.9rem;
+        }
+
+        /* submit button */
+        .submit-btn {
+            background: #2b6527;
+            border: none;
+            width: 100%;
+            padding: 1.1rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1.3rem;
+            color: white;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            box-shadow: 0 8px 16px -8px #1e481e;
+            border: 1px solid #3e8635;
+            margin-top: 1.2rem;
+        }
+
+        .submit-btn:hover {
+            background: #1c4f19;
+            transform: scale(1.01);
+        }
+
+        .submit-btn:active {
+            background: #123910;
+            transform: scale(0.99);
+        }
+
+        /* very small adjustment */
+        @media (max-width: 450px) {
+            .form-card {
+                padding: 1.8rem 1.2rem;
+            }
+            h2 {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* accessible focus */
+        :focus-visible {
+            outline: 2px solid #2f6b2a;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-card">
+        <h2>🌾 farmer details</h2>
+        <div class="society-tag">society registration · produce type</div>
+
+        <!-- 
+            SIMPLE FORM 
+            labels above each input. farmer number uses type="number" for numeric only,
+            but we also add pattern and inputmode to reinforce. 
+            We'll keep it simple with built-in validation (required & type=number).
+        -->
+        <form onsubmit="return handleSubmit(event)">
+            <!-- Farmer Number – only numbers (type="number" ensures numeric) -->
+            <div class="field">
+                <label for="farmerNumber">Farmer Number:</label>
+                <input type="number" 
+                       id="farmerNumber" 
+                       name="farmerNumber" 
+                       placeholder="e.g., 1234567890" 
+                       required
+                       inputmode="numeric"
+                       min="0" 
+                       step="1"          <!-- avoid decimals -->
+                       onkeydown="preventInvalidChars(event)">
+                <div class="hint">only digits (no decimals, no letters)</div>
+            </div>
+
+            <!-- Farmer Name (free text) -->
+            <div class="field">
+                <label for="farmerName">Farmer Name:</label>
+                <input type="text" 
+                       id="farmerName" 
+                       name="farmerName" 
+                       placeholder="e.g., Wambui Muthoni" 
+                       required>
+            </div>
+
+            <!-- Produce Type (free text, e.g., mango) -->
+            <div class="field">
+                <label for="produceType">Produce Type (e.g., mango):</label>
+                <input type="text" 
+                       id="produceType" 
+                       name="produceType" 
+                       placeholder="e.g., mango, corn, apple" 
+                       required>
+            </div>
+
+            <button type="submit" class="submit-btn">📋 Submit</button>
+
+            <!-- tiny note: validation is built-in, but we also add friendly js fallback -->
+            <p style="font-size:0.8rem; margin-top:1rem; color:#3f6935; background:#e2f0d8; padding:0.3rem 1rem; border-radius:40px; text-align:center;">
+                ⚡ farmer number only accepts numbers
+            </p>
+        </form>
+    </div>
+
+    <script>
+        // optional: block typing of 'e', '-', etc. in number field for cleaner UX
+        function preventInvalidChars(e) {
+            // key is relevant for number input: we want to avoid 'e', 'E', '-', '+'
+            const key = e.key;
+            if (key === 'e' || key === 'E' || key === '-' || key === '+' || key === '.') {
+                e.preventDefault();
+            }
+        }
+
+        // attach to number field to also block paste of invalid content? we'll handle via validation
+        const numberInput = document.getElementById('farmerNumber');
+        
+        // additional insurance: clear non-digits if someone pastes with letters
+        numberInput.addEventListener('input', function(e) {
+            // type=number already restricts, but browser may allow empty or weird
+            // we can sanitize to only digits, but we keep it simple: 
+            // if the value includes non-digits (though browser may show blank)
+            // we only clean if needed – but we let browser handle it mostly.
+            // optional: if value is not numeric, setCustomValidity
+        });
+
+        // final validation before submit – also blocks if number field contains non-digits
+        window.handleSubmit = function(event) {
+            const numValue = numberInput.value.trim();
+            const nameValue = document.getElementById('farmerName').value.trim();
+            const produceValue = document.getElementById('produceType').value.trim();
+
+            // farmer number must be numeric and have at least one digit
+            // we also ensure that it contains only digits (type=number usually enforces)
+            // but if someone uses scientific notation? e.g., "123e5" -> input.value will be empty in some browsers?
+            // we'll check explicitly
+            const digitsOnly = /^\d+$/.test(numValue);   // one or more digits
+
+            if (!digitsOnly) {
+                alert('Farmer Number must contain only numbers (digits 0-9). Please correct it.');
+                event.preventDefault();
+                return false;
+            }
+
+            if (nameValue === '' || produceValue === '') {
+                alert('Farmer Name and Produce Type cannot be empty.');
+                event.preventDefault();
+                return false;
+            }
+
+            // If we reach here, it's valid. Show a demo message and simulate redirect.
+            // Since we want a simple demo, we'll prevent actual page reload and simulate a confirmation.
+            event.preventDefault();   // we prevent actual submission because no action set.
+            
+            // Show summary and simulate confirmation (simple alert + clear simulation)
+            alert(`✅ Form valid! Thank you ${nameValue} (number: ${numValue}, produce: ${produceValue}).\n(Redirect to confirmation page – demo)`);
+            
+            // optional: clear form or stay – but we just keep it for demonstration.
+            // In a real case, you'd set action="..."
+            return false;
+        };
+
+        // extra: prevent number field from showing non-digits after blur (browser might show empty)
+        numberInput.addEventListener('blur', function() {
+            const val = numberInput.value;
+            if (val && !/^\d+$/.test(val)) {
+                // if it contains weird characters, we can clear, but better notify via validation
+                numberInput.setCustomValidity('Only digits allowed');
+            } else {
+                numberInput.setCustomValidity('');
+            }
+        });
+
+        // reset custom validation on input
+        numberInput.addEventListener('input', function() {
+            numberInput.setCustomValidity('');
+        });
+    </script>
+
+    <!-- Note: extremely minimal, no external libraries, fully responsive. -->
+</body>
+</html>
